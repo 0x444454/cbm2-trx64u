@@ -1,4 +1,4 @@
-## CBM-II GFX Engine (GFXE)
+# CBM-II GFX Engine (GFXE)
 
 **NOTE:** This applies to the **B-High** machine only.
 
@@ -21,9 +21,9 @@ Note: Bank-0 is unused by the original B-series machines.
 | --- | --- |
 | $0000-$0001 | Original 6509 bank registers |
 | $0002-$01FF | Unmapped: reads FF; writes ignored |
-| $0200 | VERS, reads $00; writes ignored |
-| $0201 | MOD0, bits 1:0 writable; bits 7:2 read 0 and ignore writes |
-| $0202-$02FF | Reserved registers, read $00; writes ignored |
+| $0202-$02FF | GFXE registers. Reserved registers/bits read $00; writes ignored |
+| $0200 | Register VERS |
+| $0201 | Register MOD0 |
 | $0300-$03FF | Palette Red, indices 0-255, byte values 0-255 |
 | $0400-$04FF | Palette Green, indices 0-255, byte values 0-255 |
 | $0500-$05FF | Palette Blue, indices 0-255, byte values 0-255 |
@@ -40,7 +40,15 @@ Bitmap address: $0600 + y*360 + x, for x=0..359, y=0..174. Each pixel covers
 The display-enable origin anchors
 both layers; normal 720x400 capture geometry scales them together.
 
-## MOD0
+## Registers
+
+### VERS
+
+The GFXE version (read-only).  
+Use this to check for capabilities.  
+CBM-II core 0.1.9 has GFXE version 0.  
+
+### MOD0
 
 MOD0 resets to 00 on both hard and soft reset. GFXE must be On before
 these register accesses have any effect.

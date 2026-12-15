@@ -62,8 +62,6 @@ contributors. This port also uses the TRX64 PET drive adaptation, T65,
 FPGA64, the BBC Micro MC6845 implementation, reDIP SID and other chip cores.
 See [CREDITS.md](docs/CREDITS.md) for the authors and projects, and
 [PROVENANCE.md](docs/PROVENANCE.md) for exact source commits and port changes.
-The [per-file inventory](docs/UPSTREAM_FILES.json) records original and local
-hashes and identifies modified files; their original notices are retained.
 
 **The source tree has mixed licenses.** The root [LICENSE](LICENSE) contains
 the framework's GPLv3 text; it does not relicense imported files. The applicable

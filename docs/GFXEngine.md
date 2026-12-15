@@ -1,8 +1,8 @@
-## GFX Engine and menu
+## CBM-II GFX Engine (GFXE)
 
 **NOTE:** This applies to the **B-High** machine only.
 
-The *GFX Engine* (GFXE) adds a 360x175 chunky-pixel layer with 256 color palette out of 16M (B-High only).  
+The GFXE adds a 360x175 chunky-pixel layer with 256 color palette out of 16M (B-High only).  
 This graphcis layer sits under the text layer.  
 
 You can activate the GFXE in the TRX64 menu (default is "Off").  

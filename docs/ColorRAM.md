@@ -170,6 +170,7 @@ Select MOD0 to `$02` or `$03`, then write `$05` to a cell's foreground byte.
 If you are using BASIC, you can use the `POKE` command, but be sure to select the proper bank with the `BANK` command first.  
 E.g.:
 ```
+0 REM *** THIS IS FOR HIGH-PROFILE WITH GFXE ENABLED ***
 10 BANK 0
 20 POKE 773,255     :REM $0305 - ENTRY 5 RED
 30 POKE 1029,128    :REM $0405 - ENTRY 5 GREEN

@@ -18,7 +18,7 @@ Note: "B-High" stands for B7xx High-Profile series. "B-Low" stands for B7xx High
 
 - Machines: B-High; B-Low; P500.
 - 128, 256, 512 or 896 KiB RAM configurations for all machines.
-- New B-High and B-Low RGB332 **[Color RAM](docs/ColorRAM)** for text (256 colors).
+- New B-High and B-Low **[Color RAM](docs/ColorRAM)** for text (256 colors).
 - New **[GFX Engine](docs/GFXEngine.md)** (GFXE) with 360x175 chunky-pixel with 256 color palette out of 16M (B-High only). Check demo.
 - 2 joystick ports (P500 and B-High with GFXE enabled).
 - PRG file direct loading and execution.

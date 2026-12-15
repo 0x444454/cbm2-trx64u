@@ -69,3 +69,9 @@ headers and full license copies are described in [LICENSING.md](docs/LICENSING.m
 
 This is an independent community port, without an endorsement claim by the
 upstream authors. Applicable warranty disclaimers remain in the license texts.
+
+**For derived work, please add a link to this project**
+
+https://github.com/0x444454/cbm2-trx64u
+
+

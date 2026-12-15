@@ -1,0 +1,17 @@
+# Full-device CBM-II: B-High/B-Low/P500, guest graphics, IEEE drives and an SDK-linked app.
+# One flat table, read by tools/trx64cfg.py core(): the build (tools/build_core.sh), the key (ci/keys.py), the pack (tools/pack_core.sh).
+id           = "cbm2"
+name         = "CBM-II"                 # the .cor manifest's name; app/desc.toml [core] name is the same text
+short        = "CBM2"
+version      = "0.1.9"
+experimental = true                      # until the board test of T279.1 S6
+# the blocks the gateware reads (each blocks/<name>/, staged by tools/build_core.sh): a change in another block does not move this core's key.
+# Only host and shared files are blocks; the example's own RTL is the core's (rtl below, cores/cbm2/rtl/).
+blocks       = ["host", "common", "gideon", "icepi", "tools"]
+# the host's build switches (MultiCore's mono_env): TRX_FEATURES = the host blocks besides the core (uci, jtag, streams), TRX_DEFS = Verilog
+# defines for the whole design. The network stays in (no NO_NET).
+features     = "jtag"
+defs         = ""
+# the core's own RTL besides layer2_cbm2.v (a copy of it is yours: tools/new_core.py), read in this order by build.tcl
+rtl = ["rtl/ieee_drive/types.sv", "rtl/upstream/t65/T65_Pack.vhd", "rtl/upstream/t65/T65_ALU.vhd", "rtl/upstream/t65/T65_MCode.vhd", "rtl/upstream/t65/T65.vhd", "rtl/upstream/cpu_6509.vhd", "rtl/upstream/cbm2_keyboard.vhd", "rtl/upstream/mc6845.vhd", "rtl/upstream/video_vicII_656x.vhd", "rtl/upstream/fpga64_rgbcolor.vhd", "rtl/upstream/video_sync_vic.vhd", "rtl/upstream/sid/sid_dac.sv", "rtl/upstream/sid/sid_envelope.sv", "rtl/upstream/sid/sid_filter.sv", "rtl/upstream/sid/sid_tables.sv", "rtl/upstream/sid/sid_top.sv", "rtl/upstream/sid/sid_voice.sv", "rtl/upstream/mos6551/6551rx.v", "rtl/upstream/mos6551/6551tx.v", "rtl/upstream/mos6551/uart_6551.v", "rtl/upstream/mos6526.v", "rtl/upstream/mos_tpi.sv", "rtl/upstream/cbm2_buslogic.sv", "rtl/upstream/video_sync_crtc.sv", "rtl/upstream/cbm2_main.sv", "rtl/ieee_drive/M6532.sv", "rtl/ieee_drive/ieee_drive.sv", "rtl/ieee_drive/ieee_misc.sv", "rtl/ieee_drive/ieeedrv_drv.sv", "rtl/ieee_drive/ieeedrv_logic.sv", "rtl/ieee_drive/ieeedrv_step.sv", "rtl/ieee_drive/ieeedrv_track.sv", "rtl/ieee_drive/ieeedrv_trkgen.sv", "rtl/ieee_drive/ieeedrv_via6522.v", "rtl/cbm2_ram.sv", "rtl/cbm2_clock.v", "rtl/cbm2_memory.v", "rtl/cbm2_gfx.v", "rtl/cbm2_loader.v", "rtl/cbm2_keys.v", "rtl/cbm2_regs.v", "rtl/cbm2_pixw.v", "rtl/cbm2_clk_load.v", "rtl/cbm2_dblk.v", "rtl/cbm2_ieee.sv", "rtl/cbm2_machine.sv"]
+icon         = "logo/icon.rgb565"

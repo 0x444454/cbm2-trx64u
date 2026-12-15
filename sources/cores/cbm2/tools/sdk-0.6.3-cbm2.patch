@@ -1,0 +1,173 @@
+--- a/base/src/coreapp/src/menuctl.cc
++++ b/base/src/coreapp/src/menuctl.cc
+@@ -1192,6 +1192,7 @@
+             break;
+         }
+         if (const char *lk = setting_lock(s)) {                          // T228 R21 (FW ConfigItem override): the state's text stands in place of the value
++            *active = false;
+             snprintf(right, rn, "%s", lk);
+             break;
+         }
+@@ -3041,7 +3042,7 @@
+         return R_REDRAW;
+     }
+     char s[OP_MSG_MAX];
+-    if (t.ask && r.msg[0]) {
++    if (r.msg[0]) {
+         snprintf(s, sizeof(s), "%s", r.msg);
+     } else {
+         snprintf(s, sizeof(s), "%s: done", t.label);
+@@ -3174,7 +3175,11 @@
+         }
+     }
+     char s[200];
+-    snprintf(s, sizeof(s), "%s: %s", a.label, slash ? slash + 1 : file);
++    if (r.msg[0]) {
++        snprintf(s, sizeof(s), "%s", r.msg);
++    } else {
++        snprintf(s, sizeof(s), "%s: %s", a.label, slash ? slash + 1 : file);
++    }
+     set_status(s, false);
+     chooser_ = false;
+     return menu_action_closes(c_, a) ? R_CLOSE : R_REDRAW;
+@@ -4661,6 +4666,8 @@
+     case EK_SETTING: {
+         const Setting &s = c_->desc->settings[e.index];
+         it->kind = IK_SETTING;
++        it->enabled = active;
++        it->dim = !active;
+         snprintf(it->sub, sizeof(it->sub), "%s", sub);
+         snprintf(it->value, sizeof(it->value), "%s", right);
+         it->reset = row_reset(i);
+--- a/base/src/coreapp/src/video.cc
++++ b/base/src/coreapp/src/video.cc
+@@ -236,6 +236,30 @@
+     }
+ }
+ 
++bool Video::set_geometry(uint32_t w, uint32_t h)
++{
++    if (own_picture() || pic_ || d_.pxfmt || w < 8 || (w & 7) ||
++        w > prim_w_max_ || h < 1 || h > prim_h_max_) return false;
++    if (w == d_.w && h == d_.h) return true;
++    d_.w = w; d_.h = h; vw_ = w; vh_ = h;
++    if (mode_ >= 0) set_mode(mode_, sys_);
++    else {
++        ow_ = w * (uint32_t)width_factor(d_, d_.scale ? d_.scale : 1);
++        oh_ = h * (uint32_t)(d_.scale ? d_.scale : 1);
++    }
++    if (on_) write_set(true); // A different row pitch needs rewriting even if output size is unchanged.
++    return true;
++}
++
++bool Video::set_fit_aspect(uint32_t x, uint32_t y)
++{
++    if (own_picture() || pic_ || x < 1 || x > 255 || y < 1 || y > 255) return false;
++    if (fit_x_ == x && fit_y_ == y) return true;
++    fit_x_ = (uint8_t)x; fit_y_ = (uint8_t)y;
++    if (mode_ >= 0 && scale_mode_ == VID_SCALE_FIT) set_mode(mode_, sys_);
++    return true;
++}
++
+ int Video::set_mode(int hdmi, int sys)
+ {
+     if (own_picture()) {                           // own picture: the mode is kept, there is no layout to move
+@@ -249,7 +273,10 @@
+     if (gw_) {
+         int ow = 0, oh = 0, x0 = 0, y0 = 0;
+         alt_height(sys);
+-        video_layout_aspect((int)d_.w, (int)d_.h, d_.aspect_x, d_.aspect_y, hdmi, sys, scale_mode_, bias_x_, bias_y_, &ow, &oh, &x0, &y0);   // T272: per axis for a pixel that is not square
++        const bool fit_override = scale_mode_ == VID_SCALE_FIT && fit_x_ && fit_y_;
++        video_layout_aspect((int)d_.w, (int)d_.h, fit_override ? fit_x_ : d_.aspect_x,
++                            fit_override ? fit_y_ : d_.aspect_y, hdmi, sys, scale_mode_,
++                            bias_x_, bias_y_, &ow, &oh, &x0, &y0);
+         bool moved = (uint32_t)ow != ow_ || (uint32_t)oh != oh_ || x0 != d_.x0 || y0 != d_.y0;
+         ow_ = (uint32_t)ow;
+         oh_ = (uint32_t)oh;
+--- a/base/src/coreapp/src/picture.cc
++++ b/base/src/coreapp/src/picture.cc
+@@ -697,6 +697,22 @@
+     scale_apply(c, a.i(0));
+     return OPE_OK;
+ }
++static int op_geometry(CoreCtx *c, const OpArgs &a, OpOut &o)
++{
++    if (!c->video || !c->video->set_geometry((uint32_t)a.i(0), (uint32_t)a.i(1))) {
++        snprintf(o.msg, o.msglen, "Unsupported framebuffer geometry");
++        return OPE_ARG;
++    }
++    return OPE_OK;
++}
++static int op_fit_aspect(CoreCtx *c, const OpArgs &a, OpOut &o)
++{
++    if (!c->video || !c->video->set_fit_aspect((uint32_t)a.i(0), (uint32_t)a.i(1))) {
++        snprintf(o.msg, o.msglen, "Unsupported Fit pixel aspect ratio");
++        return OPE_ARG;
++    }
++    return OPE_OK;
++}
+ static int op_smooth(CoreCtx *c, const OpArgs &a, OpOut &)
+ {
+     smooth_apply(c, a.i(0));
+@@ -721,6 +737,8 @@
+ static const ArgSpec follow_args[] = { ARG_INT("value", 0, 1) };
+ static const ArgSpec analog_args[] = { ARG_INT("value", 0, 3) };
+ static const ArgSpec scale_args[] = { ARG_INT("value", 0, VID_SCALE_COUNT - 1) };
++static const ArgSpec fit_aspect_args[] = { ARG_INT("x", 1, 255), ARG_INT("y", 1, 255) };
++static const ArgSpec geometry_args[] = { ARG_INT("width", 8, 1016), ARG_INT("height", 1, 1023) };
+ static const ArgSpec smooth_args[] = { ARG_INT("value", 0, 1) };
+ static const ArgSpec picture_args[] = { ARG_INT("value", 0, PIC_DEFAULT_ROWS + PIC_ROWS_MAX - 1) };
+ 
+@@ -733,7 +751,8 @@
+         return "";                                       // T228 DC11: no size reported, no line (the Home panel draws none)
+     }
+     unsigned scale = c->video ? c->video->scale() : v.scale;
+-    snprintf(t, sizeof(t), "%u x %u, scale %u", (unsigned)v.w, (unsigned)v.h, scale);
++    snprintf(t, sizeof(t), "%u x %u, scale %u", c->video ? (unsigned)c->video->source_w() : (unsigned)v.w,
++             c->video ? (unsigned)c->video->source_h() : (unsigned)v.h, scale);
+     return t;
+ }
+ 
+@@ -742,6 +761,8 @@
+     r.add_state("video.line", st_video_line);
+     r.add_op(PICTURE_OP, picture_args, 1, op_picture);
+     r.add_op(SCALE_OP, scale_args, 1, op_scale);
++    r.add_op("video.geometry", geometry_args, 2, op_geometry);
++    r.add_op("video.fit_aspect", fit_aspect_args, 2, op_fit_aspect);
+     r.add_op(SMOOTH_OP, smooth_args, 1, op_smooth);
+     r.add_op(FOLLOW_OP, follow_args, 1, op_follow);
+     r.add_op(ANALOG_OP, analog_args, 1, op_analog);
+--- a/base/inc/coreapp/src/video.h
++++ b/base/inc/coreapp/src/video.h
+@@ -45,7 +45,7 @@
+ 
+ class Video {
+ public:
+-    Video(const VideoDesc &d, PxPort *px, CoreIo *io) : d_(d), prim_h_max_(d.h), px_(px), io_(io), mode_(-1), pref_scale_(d.scale), bias_x_(0), bias_y_(0), last_seq_(0), vw_(d.w), vh_(d.h), front_(0), on_(false), ready_(false), hidden_(false) { init_bias(); }
++    Video(const VideoDesc &d, PxPort *px, CoreIo *io) : d_(d), prim_h_max_(d.h), prim_w_max_(d.w), px_(px), io_(io), mode_(-1), pref_scale_(d.scale), bias_x_(0), bias_y_(0), last_seq_(0), vw_(d.w), vh_(d.h), front_(0), on_(false), ready_(false), hidden_(false) { init_bias(); }
+ 
+     // Clears the frame buffers (black) and tells the core where they are. The layer itself is not touched: show() gives it
+     // to the core's picture, once the menu or the start message that may still hold it has let go.
+@@ -83,6 +83,13 @@
+     bool gateware() const { return gw_; }
+     // T107 D8: Integer / Fit / Fill (VID_SCALE_*), with the gateware; the layout is redone at once. Without it ignored.
+     void set_scale_mode(int m);
++    // Change the packed primary framebuffer geometry within the descriptor's
++    // allocation limits. Keeps the selected output mode, scale and smoothing.
++    bool set_geometry(uint32_t w, uint32_t h);
++    // Optional runtime PAR used by Fit only; Integer/Fill keep descriptor behavior.
++    bool set_fit_aspect(uint32_t x, uint32_t y);
++    uint32_t source_w() const { return d_.w; }
++    uint32_t source_h() const { return d_.h; }
+     int scale_mode() const { return scale_mode_; }
+     void set_vic_scale(int m);   // a C64-type core: the Scale (VID_SCALE_*) the gateware's VIC scaler runs at, for picture_rect; -1: not told
+     // T164 Q3: bilinear smoothing of Fit and Fill, with the gateware
+@@ -139,6 +146,8 @@
+     void place_menu(int hdmi, int sys);
+     VideoDesc d_;
+     uint32_t prim_h_max_;                          // the descriptor's height: set_rows() goes up to it
++    uint8_t fit_x_ = 0, fit_y_ = 0;             // zero: use the descriptor PAR
++    uint32_t prim_w_max_;                          // original allocation width, independent of runtime geometry
+     PxPort *px_;
+     CoreIo *io_;
+     void init_bias();

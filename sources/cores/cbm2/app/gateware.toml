@@ -1,0 +1,237 @@
+[io]
+iobase = 0x10000000
+u2p_io_base = 0x10100000
+
+[identity]
+id = "CBM2"
+block = "ident"
+
+[[block]]
+name = "ident"
+module = "cbm2_regs"
+owner = "base"
+address = 0x101A0000
+size = 0xC
+  [[block.property]]
+  name = "id"
+  offset = 0x0
+  width = 32
+  dir = "r"
+  [[block.property]]
+  name = "caps"
+  offset = 0x4
+  width = 8
+  dir = "r"
+  [[block.property]]
+  name = "caps2"
+  offset = 0x5
+  width = 8
+  dir = "r"
+  [[block.property]]
+  name = "contract"
+  offset = 0x6
+  width = 8
+  dir = "r"
+  [[block.property]]
+  name = "build"
+  offset = 0x8
+  width = 32
+  dir = "r"
+
+[[block]]
+name = "irq"
+module = "cbm2_regs"
+owner = "base"
+address = 0x101A0010
+size = 0x5
+  [[block.property]]
+  name = "irq_en"
+  offset = 0x0
+  width = 8
+  dir = "rw"
+  [[block.property]]
+  name = "irq_cause"
+  offset = 0x4
+  width = 8
+  dir = "rw"
+    [[block.property.field]]
+    name = "vsync"
+    shift = 6
+    bits = 1
+    [[block.property.field]]
+    name = "flip"
+    shift = 7
+    bits = 1
+
+[[block]]
+name = "ddr_cal"
+module = "cbm2_regs"
+owner = "base"
+address = 0x101A0020
+size = 0x8
+  [[block.property]]
+  name = "ddr_cal0"
+  offset = 0x0
+  width = 32
+  dir = "r"
+  [[block.property]]
+  name = "ddr_cal1"
+  offset = 0x4
+  width = 32
+  dir = "r"
+
+[[block]]
+name = "geom"
+module = "cbm2_regs"
+owner = "base"
+address = 0x101A0035
+size = 0x4
+  [[block.property]]
+  name = "lines"
+  offset = 0x0
+  width = 16
+  dir = "r"
+  [[block.property]]
+  name = "pix_w"
+  offset = 0x2
+  width = 16
+  dir = "r"
+
+[[block]]
+name = "machine"
+module = "cbm2_regs"
+owner = "core"
+address = 0x101A00A0
+size = 0xC
+  [[block.property]]
+  name = "ctrl"
+  offset = 0x0
+  width = 8
+  dir = "rw"
+    [[block.property.field]]
+    name = "reset_hold"
+    shift = 0
+    bits = 1
+    [[block.property.field]]
+    name = "halt"
+    shift = 1
+    bits = 1
+    [[block.property.field]]
+    name = "reserved"
+    shift = 2
+    bits = 2
+  [[block.property]]
+  name = "status"
+  offset = 0x4
+  width = 8
+  dir = "r"
+    [[block.property.field]]
+    name = "in_reset"
+    shift = 0
+    bits = 1
+    [[block.property.field]]
+    name = "held"
+    shift = 1
+    bits = 1
+  [[block.property]]
+  name = "frames"
+  offset = 0x8
+  width = 32
+  dir = "r"
+
+[[block]]
+name = "video"
+module = "cbm2_regs"
+owner = "core"
+address = 0x101A00C0
+size = 0xC
+  [[block.property]]
+  name = "fb_latest"
+  offset = 0x0
+  width = 8
+  dir = "r"
+  [[block.property]]
+  name = "frame_seq"
+  offset = 0x1
+  width = 8
+  dir = "r"
+  [[block.property]]
+  name = "fb_overruns"
+  offset = 0x2
+  width = 16
+  dir = "r"
+  [[block.property]]
+  name = "fb_base"
+  offset = 0x4
+  width = 32
+  dir = "rw"
+    [[block.property.state]]
+    name = "reset"
+    value = 0x01800000
+  [[block.property]]
+  name = "fb_stride"
+  offset = 0x8
+  width = 32
+  dir = "rw"
+    [[block.property.state]]
+    name = "reset"
+    value = 0x00120000
+
+[[block]]
+name = "loader"
+module = "cbm2_loader"
+owner = "core"
+address = 0x101A0100
+size = 0x40
+  [[block.property]]
+  name = "index"
+  offset = 0
+  width = 32
+  dir = "rw"
+  [[block.property]]
+  name = "data"
+  offset = 4
+  width = 8
+  dir = "rw"
+  [[block.property]]
+  name = "config"
+  offset = 8
+  width = 8
+  dir = "rw"
+  [[block.property]]
+  name = "ready"
+  offset = 9
+  width = 8
+  dir = "rw"
+  [[block.property]]
+  name = "config_ext"
+  offset = 0x25
+  width = 8
+  dir = "rw"
+
+# Host v0.3.1 register access exposed to the core library.
+# owner=core is required for SvcIo.window; base-owned blocks are never granted.
+# Preserve LED2 and enable the shared keyboard lighting chain.
+[[block]]
+name = "host_case_led"
+module = "ultimate_sys"
+owner = "core"
+address = 0x1010040E
+size = 1
+  [[block.property]]
+  name = "select"
+  offset = 0
+  width = 8
+  dir = "rw"
+
+[[block]]
+name = "host_bling_enable"
+module = "ultimate_sys"
+owner = "core"
+address = 0x101009FF
+size = 1
+  [[block.property]]
+  name = "enable"
+  offset = 0
+  width = 8
+  dir = "w"

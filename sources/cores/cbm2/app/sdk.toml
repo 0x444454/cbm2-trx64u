@@ -1,0 +1,19 @@
+[app]
+name = "cbm2"
+toml_a = "gateware.toml"
+base_toml_a = "host.toml"
+base_blocks = ["cart_regs", "icap_id", "icap_data", "icap_enable", "icap_count", "partition", "audio_master"]
+
+[sizes]
+ops = 200
+states = 160
+report_bytes = 16384
+
+[[library]]
+name = "cbm2"
+sources = ["cbm2.cc"]
+headers = []
+register = "cbm2_register"
+exports = [{ name = "corehooks", major = 1 }]
+heap_keep = 0
+heap_peak = 0

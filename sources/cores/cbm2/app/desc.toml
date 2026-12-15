@@ -1,0 +1,306 @@
+toml_a = "gateware.toml"
+
+[core]
+id = "CBM2"
+name = "CBM-II"
+title = "CBM-II"
+short_title = "CBM2"
+folder = "cbm2"
+store = "CBM-II Settings"
+min_contract = 1
+reset_ms = 20
+live_ms = 250
+hooks = "cbm2"             # the code of the core is the library cbm2 (lib/cbm2.cc): it exports the core hooks
+caps = []                     # CBM-II supplies its own media handlers; no generic drive/cart engines.
+
+# Keep the host shortcut chord separate from RESTORE+CTRL (CBM-II TAB).
+# CTRL+C=+RESTORE opens the host menu; the power switch also opens it.
+[hotkeys]
+mod = [58, 61]
+actions = [64, 40, 43, 17, 34, 255, 255]
+
+[video]
+bpp = 4
+w = 720
+h = 400
+scale = 2
+x0 = 240
+y0 = 140
+fb_base = "video.fb_base.reset"
+fb_stride = "video.fb_stride.reset"
+nbuf = 4
+reg_latest = "video.fb_latest"
+reg_seq = "video.frame_seq"
+reg_fb_base = "video.fb_base"
+reg_fb_stride = "video.fb_stride"
+
+# Explicit grants carried by this version-6 menu record. TOML A block names
+# alone are not available to SvcIo.window when this is the packaged record.
+[[window]]
+name = "host_case_led"
+address = 0x1010040E
+size = 1
+
+[[window]]
+name = "host_bling_enable"
+address = 0x101009FF
+size = 1
+
+[freeze]
+reg_status = "machine.status"
+mask = 0x02
+timeout_ms = 200
+
+[[core_setting]]
+key = "Series"
+values = ["P (VIC-II)", "B-Low (CRTC)", "B-High (CRTC)"]
+default = 2
+when = "live"
+apply = "cbm2.set_series"
+
+[[core_setting]]
+key = "RAM"
+label = "RAM (KB)"
+values = ["128", "256", "512", "896"]
+when = "reset"
+apply = "cbm2.set_ram_size"
+
+[[core_setting]]
+key = "Machine region"
+values = ["PAL", "NTSC"]
+when = "reset"
+apply = "cbm2.set_region"
+
+[[core_setting]]
+key = "CPU speed"
+label = "CPU speed"
+values = ["2 MHz", "1 MHz"]
+when = "reset"
+lock_state = "cbm2.cpu_speed_lock"
+apply = "cbm2.set_cpu_speed"
+
+[[core_setting]]
+key = "GFX Engine"
+values = ["Off", "On"]
+default = 0
+when = "live"
+apply = "cbm2.set_gfx"
+lock_state = "cbm2.gfx_lock"
+
+[[core_setting]]
+key = "$C000-$CFFF RAM"
+values = ["Off", "On", "Colors"]
+default = 0
+when = "reset"
+lock_state = "cbm2.ramc_lock"
+apply = "cbm2.set_ramc_mode"
+
+[[core_setting]]
+key = "P500 joysticks"
+label = "Joysticks"
+values = ["Default", "Swapped"]
+default = 0
+lock_state = "cbm2.joysticks_lock"
+apply = "cbm2.set_joysticks"
+
+[[core_setting]]
+key = "Drive power LED"
+values = ["Off", "On"]
+default = 1
+when = "live"
+apply = "cbm2.led_set"
+
+[[task]]
+label = "Reset (Hard)"
+op = "machine.cold_reset"
+closes_menu = true
+
+[[task]]
+label = "Reset (Soft)"
+op = "cbm2.reset_soft"
+closes_menu = true
+
+[[task]]
+label = "Save diagnostics"
+op = "cbm2.save_diagnostics"
+
+[[task]]
+label = "Default"
+op = "cbm2.default_kernal"
+
+[[task]]
+label = "Default Char ROM"
+op = "cbm2.default_charrom"
+
+[[task]]
+label = "Eject unit 0"
+op = "cbm2.eject"
+bind = [{arg = "unit", int = 0}]
+
+[[task]]
+label = "Eject unit 1"
+op = "cbm2.eject"
+bind = [{arg = "unit", int = 1}]
+
+[[filetype]]
+ext = ".prg"
+  [[filetype.action]]
+  label = "Load only"
+  op = "cbm2.load_prg"
+  bind = [{arg = "path", file = true}]
+
+  [[filetype.action]]
+  label = "Load & Run"
+  op = "cbm2.run_prg"
+  bind = [{arg = "path", file = true}]
+  closes_menu = true
+
+[[filetype]]
+ext = ".cbm2"
+  [[filetype.action]]
+  label = "Reset & Load CBM2"
+  op = "cbm2.reset_load_cbm2"
+  bind = [{arg = "path", file = true}]
+
+  [[filetype.action]]
+  label = "Load CBM2"
+  op = "cbm2.load_cbm2"
+  bind = [{arg = "path", file = true}]
+
+  [[filetype.action]]
+  label = "Save diagnostics v0.1.9"
+  op = "cbm2.diagnostics_file"
+  bind = [{arg = "path", file = true}]
+
+[[filetype]]
+ext = ".d64"
+  [[filetype.action]]
+  label = "Mount read-only in unit 0"
+  op = "cbm2.mount"
+  bind = [{arg = "path", file = true}, {arg = "unit", int = 0}]
+  [[filetype.action]]
+  label = "Mount read-only in unit 1"
+  op = "cbm2.mount"
+  bind = [{arg = "path", file = true}, {arg = "unit", int = 1}]
+[[filetype]]
+ext = ".d80"
+  [[filetype.action]]
+  label = "Mount read-only in unit 0"
+  op = "cbm2.mount"
+  bind = [{arg = "path", file = true}, {arg = "unit", int = 0}]
+  [[filetype.action]]
+  label = "Mount read-only in unit 1"
+  op = "cbm2.mount"
+  bind = [{arg = "path", file = true}, {arg = "unit", int = 1}]
+[[filetype]]
+ext = ".d82"
+  [[filetype.action]]
+  label = "Mount read-only in unit 0"
+  op = "cbm2.mount"
+  bind = [{arg = "path", file = true}, {arg = "unit", int = 0}]
+  [[filetype.action]]
+  label = "Mount read-only in unit 1"
+  op = "cbm2.mount"
+  bind = [{arg = "path", file = true}, {arg = "unit", int = 1}]
+
+[[media]]
+name = "Drive 8.0"
+state = "cbm2.disk0"
+eject_op = "cbm2.eject"
+eject_bind = [{arg = "unit", int = 0}]
+exts = ".d64,.d80,.d82"
+mount = "Mount read-only in unit 0"
+
+[[media]]
+name = "Drive 8.1"
+state = "cbm2.disk1"
+eject_op = "cbm2.eject"
+eject_bind = [{arg = "unit", int = 1}]
+exts = ".d64,.d80,.d82"
+mount = "Mount read-only in unit 1"
+
+[[filetype]]
+ext = ".rom"
+  [[filetype.action]]
+  label = "Load cart @$2000"
+  op = "cbm2.load_cart"
+  bind = [{arg = "path", file = true}]
+  [[filetype.action]]
+  label = "Use as Kernal ROM"
+  op = "cbm2.load_kernal"
+  bind = [{arg = "path", file = true}]
+  [[filetype.action]]
+  label = "Use as Char ROM"
+  op = "cbm2.load_charrom"
+  bind = [{arg = "path", file = true}]
+
+[[filetype]]
+ext = ".bin"
+  [[filetype.action]]
+  label = "Load cart @$2000"
+  op = "cbm2.load_cart"
+  bind = [{arg = "path", file = true}]
+  [[filetype.action]]
+  label = "Use as Kernal ROM"
+  op = "cbm2.load_kernal"
+  bind = [{arg = "path", file = true}]
+  [[filetype.action]]
+  label = "Use as Char ROM"
+  op = "cbm2.load_charrom"
+  bind = [{arg = "path", file = true}]
+
+[[media]]
+name = "Load cart @$2000"
+state = "cbm2.cart"
+eject_op = "cbm2.eject_cart"
+exts = ".bin,.rom"
+mount = "Load cart @$2000"
+
+[[media]]
+name = "Kernal ROM"
+state = "cbm2.kernal"
+mounted_tasks = "Default"
+exts = ".bin,.rom"
+mount = "Use as Kernal ROM"
+
+[[media]]
+name = "Char ROM"
+state = "cbm2.charrom"
+mounted_tasks = "Default Char ROM"
+exts = ".bin,.rom"
+mount = "Use as Char ROM"
+
+# The board supports six media rows. Drive activity details remain in saved diagnostics.
+[[media]]
+name = "Diagnostics result"
+state = "cbm2.report_status"
+
+[[report_reg]]
+name = "Loader flags"
+reg = 0x10c
+bytes = 1
+
+[[report_reg]]
+name = "Config"
+reg = 0x108
+bytes = 1
+
+[[report_reg]]
+name = "Drive LED"
+reg = 0x124
+bytes = 1
+
+[[report_reg]]
+name = "CPU fetches"
+reg = 0x120
+bytes = 4
+
+[[report_reg]]
+name = "Frames"
+reg = 0xa8
+bytes = 4
+
+[[report_reg]]
+name = "Extended config"
+reg = 0x125
+bytes = 1

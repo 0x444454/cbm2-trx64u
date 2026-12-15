@@ -1,0 +1,130 @@
+Modified for the CBM-II TRX64 port; release v0.1.9, 2026-12-15.
+Source and changes: PROVENANCE.md and docs/UPSTREAM_FILES.json.
+Original copyright and licence notices are retained below.
+
+****
+T65(b) core. In an effort to merge and maintain bug fixes ....
+
+Ver 315 SzGy April 2020
+Reduced the IRQ detection delay when RDY is not asserted (NMI?)
+Undocumented opcodes behavior change during not RDY and page boundary crossing (VICE tests - cpu/sha, cpu/shs, cpu/shxy)
+
+Ver 313 WoS January 2015
+Fixed issue that NMI has to be first if issued the same time as a BRK instruction is latched in
+Now all Lorenz CPU tests on FPGAARCADE C64 core (sources used: SVN version 1021) are OK! :D :D :D
+This is just a starting point to go for optimizations and detailed fixes (the Lorenz test can't find)
+
+Ver 312 WoS January 2015
+Undoc opcode timing fixes for $B3 (LAX iy) and $BB (LAS ay)
+Added comments in MCode section to find handling of individual opcodes more easily
+All "basic" Lorenz instruction test (individual functional checks, CPUTIMING check) work now with 
+actual FPGAARCADE C64 core (sources used: SVN version 1021).
+
+Ver 305, 306, 307, 308, 309, 310, 311 WoS January 2015
+Undoc opcode fixes (now all Lorenz test on instruction functionality working, except timing issues on $B3 and $BB):
+SAX opcode
+SHA opcode
+SHX opcode
+SHY opcode
+SHS opcode
+LAS opcode
+alternate SBC opcode
+fixed NOP with immediate param (caused Lorenz trap test to fail)
+IRQ and NMI timing fixes (in conjuction with branches)
+
+Ver 304 WoS December 2014
+Undoc opcode fixes:
+ARR opcode
+ANE/XAA opcode
+Corrected issue with NMI/IRQ prio (when asserted the same time)
+
+Ver 303 ost(ML) July 2014
+(Sorry for some scratchpad comments that may make little sense)
+Mods and some 6502 undocumented instructions.
+Not correct opcodes acc. to Lorenz tests (incomplete list):
+NOPN    (nop)
+NOPZX   (nop + byte 172)
+NOPAX   (nop + word da  ...  da:  byte 0)
+ASOZ    (byte $07 + byte 172)
+
+Ver 303,302 WoS April 2014
+Bugfixes for NMI from foft
+Bugfix for BRK command (and its special flag)
+
+Ver 300,301 WoS January 2014
+More merging
+Bugfixes by ehenciak added, started tidyup *bust*
+
+MikeJ March 2005
+Latest version from www.fpgaarcade.com (original www.opencores.org)
+****
+
+65xx compatible microprocessor core
+
+FPGAARCADE SVN: $Id: T65.vhd 1347 2015-05-27 20:07:34Z wolfgang.scherr $
+
+Copyright (c) 2002...2015
+Daniel Wallner (jesus <at> opencores <dot> org)
+Mike Johnson   (mikej <at> fpgaarcade <dot> com)
+Wolfgang Scherr (WoS <at> pin4 <dot> at>
+Morten Leikvoll ()
+
+All rights reserved
+
+Redistribution and use in source and synthezised forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+Redistributions of source code must retain the above copyright notice,
+this list of conditions and the following disclaimer.
+
+Redistributions in synthesized form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+Neither the name of the author nor the names of other contributors may
+be used to endorse or promote products derived from this software without
+specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+Please report bugs to the author(s), but before you do so, please
+make sure that this is not a derivative work and that
+you have the latest version of this file.
+
+----- IMPORTANT NOTES -----
+
+Limitations:
+65C02 and 65C816 modes are incomplete (and definitely untested after all 6502 undoc fixes)
+65C02 supported : inc, dec, phx, plx, phy, ply
+65D02 missing : bra, ora, lda, cmp, sbc, tsb*2, trb*2, stz*2, bit*2, wai, stp, jmp, bbr*8, bbs*8
+Some interface signals behave incorrect
+NMI interrupt handling not nice, needs further rework (to cycle-based encoding).
+
+Usage:
+The enable signal allows clock gating / throttling without using the ready signal.
+Set it to constant '1' when using the Clk input as the CPU clock directly.
+
+TAKE CARE you route the DO signal back to the DI signal while R_W_n='0',
+otherwise some undocumented opcodes won't work correctly.
+EXAMPLE:
+CPU : entity work.T65
+port map (
+R_W_n   => cpu_rwn_s,
+[....all other ports....]
+DI      => cpu_din_s,
+DO      => cpu_dout_s
+);
+cpu_din_s <= cpu_dout_s when cpu_rwn_s='0' else 
+[....other sources from peripherals and memories...]
+
+----- IMPORTANT NOTES -----

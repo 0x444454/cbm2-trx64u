@@ -1,3 +1,3 @@
 # Demo programs for the CBM2 core
 
-**mandelbr8ge.prg**: A 360x150 Mandelbrot generator using the new B-series High-Profile GFX Engine (make sure to enable it in core settings).
+**mandelbr8ge.prg**: A 360x150 Mandelbrot generator using the new B-series High-Profile **GFX Engine** (make sure to enable it in core settings).

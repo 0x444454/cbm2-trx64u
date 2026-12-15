@@ -2,8 +2,7 @@
 
 An implementation and extension of the Commodore CBM-II architecture for the C64 Ultimate FPGA,
 derived from [Erik Scheffers' CBM-II core for MiSTer](https://github.com/MiSTer-devel/CBM-II_MiSTer)
-and adapted to [TRX64U-MultiCore](https://github.com/Jondalar/TRX64U-MultiCore)
-using [TRX64U-MC-CoreExample](https://github.com/Jondalar/TRX64U-MC-CoreExample).
+and adapted to [TRX64U-MultiCore](https://github.com/Jondalar/TRX64U-MultiCore).
 
 ## Repository layout
 

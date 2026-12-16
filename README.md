@@ -14,7 +14,7 @@ and adapted to [TRX64U-MultiCore](https://github.com/Jondalar/TRX64U-MultiCore).
 
 ## Features
 
-Note: "B-High" stands for B7xx High-Profile series. "B-Low" stands for B7xx High-Profile series. 
+Note: "B-High" stands for B7xx High-Profile series. "B-Low" stands for B6xx High-Profile series. 
 
 - Machines: B-High; B-Low; P500.
 - 128, 256, 512 or 896 KiB RAM configurations for all machines.

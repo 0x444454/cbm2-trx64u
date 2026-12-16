@@ -26,7 +26,7 @@ Note: "B-High" stands for B7xx High-Profile series. "B-Low" stands for B6xx High
 - Disk images supported: D64, D80 and D82 (currently mounted read-only).
 - SID 6581 emulation.
 - Selectable Kernal/Char ROM.
-- CBM-II keyboard remapped to C64 (including PETSCII). See keymap for details.
+- CBM-II keyboard remapped to C64 (including PETSCII). See [key map](docs/KeyMap.md) for details.
 - Output scaling mods: Integer (pixel-perfect); Fill (full-screen stretch); Fit (B-High uses nominal MDA PAR 35:54).
 
 ## Installation
@@ -39,8 +39,8 @@ Note: "B-High" stands for B7xx High-Profile series. "B-Low" stands for B6xx High
 
 ## Keyboard mapping
 
-CBM-II have many more keys than the C64.  
-So make sure you check the [keyboard translation map](../docs/keymap.md).  
+CBM-II machines have many more keys than the C64.  
+So make sure you check the [keyboard translation map](docs/KeyMap.md).  
 
 ## Build from sources
 

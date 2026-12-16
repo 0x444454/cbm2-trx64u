@@ -3,18 +3,16 @@
 **NOTE:** This applies to the **B-High** machine only.
 
 The GFXE adds a 360x175 chunky-pixel layer with 256 color palette out of 16M possible colors.  
-This graphcis layer always sits **under the text layer**.  
+This graphics layer always sits **under the text layer**.  
 
-You can activate the GFXE in the TRX64 core menu (default is "Off").  
-Changing the menu setting hard resets the machine.  
-
-Note that the GFXE is an extension to the Color RAM options, and forces Color RAM to active.  
+You can activate the GFXE in the TRX64 core menu (default is `Off`).  
+GFXE forces Color RAM to active.  
 While Color RAM is also available to Low-Profile machines, GFXE is only available to High-Profile ones.  
 
 When active:
 - Bank 0 (originally unused) now exposes the graphics registers, palette and bitmap described below.  
-- The $C000-$CFFF RAM is activated and forced to Color RAM (text layer).  
-- Both host joysticks are routed to the existing CIA, using the same mapping as P500.
+- The $C000-$CFFF RAM is activated as Color RAM (used by the text layer).  
+- Both host joysticks are routed to the existing CIA, using the same mapping as P500.  
 
 Note: Enabling GFXE is the only way to add joysticks support to B-series. This is to maximize compatibility, as B-series do not normally support joysticks.  
 
@@ -25,26 +23,26 @@ Note: Bank-0 is unused by the original B-series machines.
 | Addresses | Function |
 | --- | --- |
 | $0000-$0001 | Original 6509 bank registers |
-| $0002-$01FF | Unmapped: reads FF; writes ignored |
-| $0202-$02FF | GFXE registers. Reserved registers/bits read $00; writes ignored |
-| $0200 | Register VERS |
-| $0201 | Register MOD0 |
+| $0002-$01FF | Unmapped: reads $FF |
+| $0202-$02FF | GFXE registers. Reserved registers/bits read $00 |
+| $0200 | Register `VERS` |
+| $0201 | Register `MOD0` |
 | $0300-$03FF | Palette Red values (256 entries); value range [0..255] |
 | $0400-$04FF | Palette Green values (256 entries) value range [0..255] |
 | $0500-$05FF | Palette Blue values (256 entries) value range [0..255] |
-| $0600-$FC17 | 360x175 bitmap: 63000 chunky-pixel bytes (palette entry index) |
-| $FC18-$FFFF | Spare graphics-bank RAM, may be used for gfx data and future extensions |
+| $0600-$FC17 | 360x175 bitmap: 63000 chunky-pixel bytes (palette entry indices) |
+| $FC18-$FFFF | Spare gfx RAM, may be used for gfx data and future extensions |
 
-B-High with GFX Off and B-Low return FF throughout bank 0 $0002-$FFFF and
-ignore writes. P500 retains its normal RAM mapping. KERNAL main-RAM bank
-counts remain unchanged. Graphics RAM is separate from B main RAM.
+B-High with GFXE Off and B-Low return FF throughout bank 0 $0002-$FFFF and ignore writes. This is the behavior of original machines.  
+
+## Framebuffer addressing
 
 Address of pixel (x,y): $0600 + y*360 + x.  
 Each pixel covers 2x2 CRTC text dots, filling the 720x350 text area.  
 
 ## Registers
 
-GFXE registers are only mapped/available if "GFX Engine" is set to On in the core configs.  
+GFXE registers are only mapped/available if `GFX Engine` is set to `On` in the core configs.  
 All registers are reset to default values after a system reset.  
 
 ### `$200`: VERS

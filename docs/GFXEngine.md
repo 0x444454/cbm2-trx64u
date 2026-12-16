@@ -40,7 +40,7 @@ ignore writes. P500 retains its normal RAM mapping. KERNAL main-RAM bank
 counts remain unchanged. Graphics RAM is separate from B main RAM.
 
 Address of pixel (x,y): $0600 + y*360 + x.  
-Each pixel covers 2x1 CRTC text dots, filling the 720x350 text area.  
+Each pixel covers 2x2 CRTC text dots, filling the 720x350 text area.  
 This means 8x14 GFXE pixels exactly cover one text-mode character. 
 
 ## Registers

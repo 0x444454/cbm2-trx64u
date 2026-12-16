@@ -21,6 +21,6 @@ No attribution here implies an endorsement of this port.
 | HDMI encoder | hdl-util/hdmi contributors, under its retained MIT/Apache-2.0 notices |
 | This port and CBM-II extensions | DDT aka `0x444454`; see the modification inventory and revision notes |
 
-See [PROVENANCE.md](PROVENANCE.md) and [UPSTREAM_FILES.json](UPSTREAM_FILES.json)
+See [PROVENANCE.md](PROVENANCE.md)
 for exact versions and file mappings. Consult source headers for the complete
 notices and any additional contributors; this summary does not replace them.

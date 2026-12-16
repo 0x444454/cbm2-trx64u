@@ -40,7 +40,7 @@ Build the FPGA bitstream, application and core package:
 ### Reuse an existing bitstream
 
 This does not require Vivado.  
-Rebuild the application and package it with an existing bitstream:  
+Rebuild the application, and then run this to package it with an existing bitstream:  
 
 ```sh
 ./sources/cores/cbm2/pack.sh /absolute/path/to/cbm2.bit

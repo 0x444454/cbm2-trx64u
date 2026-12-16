@@ -7,7 +7,7 @@
 | Docker Engine | Run the pinned application build environment |
 | Python 3.11 or newer | Build scripts, TOML parsing and `.cor` packaging |
 | Git | Obtain sources and apply the SDK patch |
-| GNU Make | Application build |
+| GNU Make | Build TRX64 CBM2 menu application |
 | Bash and standard Linux utilities | Includes `tar`, `find`, `realpath` and `flock` |
 
 The Docker image supplies the RISC-V GCC/Newlib toolchain.

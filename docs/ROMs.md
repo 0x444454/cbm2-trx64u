@@ -97,5 +97,3 @@ In this release, mounted disk images are **read-only** as of now.
 R/W feature needs more careful extended testing.  
 
 **Note:** Both mounted units must use the same drive type: either 4040 or 8250. D80 and D82 images can be mounted together, but a D64 cannot be mixed with D80/D82; eject the other unit before changing drive type.  
-
-No Commodore system or drive ROMs are included in the source archive or core package.  

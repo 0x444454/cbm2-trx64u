@@ -1,6 +1,6 @@
 # CBM-II for TRX64U-MultiCore
 
-An implementation **and extension** of the Commodore CBM-II architecture for the C64 Ultimate FPGA,
+An implementation **and extension** of the Commodore CBM-II architecture for the **C64 Ultimate** FPGA,
 derived from [Erik Scheffers' CBM-II core for MiSTer](https://github.com/MiSTer-devel/CBM-II_MiSTer)
 and adapted to [TRX64U-MultiCore](https://github.com/Jondalar/TRX64U-MultiCore).
 

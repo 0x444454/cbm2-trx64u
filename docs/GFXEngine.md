@@ -37,7 +37,7 @@ B-High with GFXE Off and B-Low return FF throughout bank 0 $0002-$FFFF and ignor
 
 ## Framebuffer addressing
 
-Address of pixel (x,y): $0600 + y*360 + x.  
+Address of pixel (x,y): `$0600 + y*360 + x`  
 Each pixel covers 2x2 CRTC text dots, filling the 720x350 text area.  
 
 ## Registers

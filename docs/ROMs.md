@@ -20,6 +20,10 @@ Each boot image has this layout:
 | `$8000` | 8 KB | P500 Kernal | B-series-model Kernal |
 | `$A000` | 4 KB | P500 character ROM | Low-Profile or High-Profile character ROM (they are different) |
 
+You can find firmware files, docs, and more here:
+
+https://zimmers.net/anonftp/pub/cbm/firmware/computers/b/index.html
+
 Use this script to create system ROM files:
 ```
 # P500

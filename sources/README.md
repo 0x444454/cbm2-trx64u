@@ -31,3 +31,5 @@ To run the source checks and simulations, also install:
 ./cores/cbm2/build.sh --pack
 ./cores/cbm2/pack.sh /absolute/path/to/cbm2.bit
 ```
+
+This should produce the `cbm2.cor` file.  

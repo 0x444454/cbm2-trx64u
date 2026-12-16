@@ -39,21 +39,7 @@ Note: "B-High" stands for B7xx High-Profile series. "B-Low" stands for B7xx High
 
 ## Build from sources
 
-The build project root is `sources/`. From the repository root, a fresh
-Ubuntu build with Vivado 2024.1 and Docker is started with:
-
-```sh
-./sources/cores/cbm2/build.sh --pack
-```
-
-If you already have the FPGA bitstream, and just need to rebuild the app/menu and repackage it, you may skip running Vivado:
-
-```sh
-./sources/cores/cbm2/pack.sh /absolute/path/to/cbm2.bit
-```
-
-The latter writes `cbm2.cor` beside the supplied bitstream.  
-See [BUILD.md](docs/BUILD.md) for prerequisites, checks and exact dependencies.  
+See [sources](sources/README.md). 
 
 ## Credits, licensing and source availability
 

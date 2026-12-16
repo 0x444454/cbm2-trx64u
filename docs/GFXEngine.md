@@ -5,7 +5,7 @@
 The GFXE adds a 360x175 chunky-pixel layer with 256 color palette out of 16M possible colors.  
 This graphics layer always sits **under the text layer**.  
 
-You can activate the GFXE in the TRX64 core menu (default is `Off`).  
+You can activate the GFXE in the TRX64 core menu (default is "Off").  
 GFXE forces Color RAM to active.  
 While Color RAM is also available to Low-Profile machines, GFXE is only available to High-Profile ones.  
 
@@ -42,7 +42,7 @@ Each pixel covers 2x2 CRTC text dots, filling the 720x350 text area.
 
 ## Registers
 
-GFXE registers are only mapped/available if `GFX Engine` is set to `On` in the core configs.  
+GFXE registers are only mapped/available if `GFX Engine` is set to "On" in the core configs.  
 All registers are reset to default values after a system reset.  
 
 ### `$200`: VERS

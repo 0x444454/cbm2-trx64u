@@ -19,7 +19,7 @@ No attribution here implies an endorsement of this port.
 | MOS6551 UART | Gary Becker / CoCo3FPGA and contributors named in its header |
 | Shared FPGA/RISC-V infrastructure | Gideon Zweijtzer / 1541ultimate and contributors |
 | HDMI encoder | hdl-util/hdmi contributors, under its retained MIT/Apache-2.0 notices |
-| This port and CBM-II extensions | `0x444454/cbm2-trx64u`; see the modification inventory and revision notes |
+| This port and CBM-II extensions | DDT aka `0x444454`; see the modification inventory and revision notes |
 
 See [PROVENANCE.md](PROVENANCE.md) and [UPSTREAM_FILES.json](UPSTREAM_FILES.json)
 for exact versions and file mappings. Consult source headers for the complete

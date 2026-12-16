@@ -4,6 +4,6 @@
 
 ![screenshot](../media/mandelbr8ge.png)
 
-**[Classic Rogue}(https://github.com/0x444454/cbm2/tree/main/rogue)**: The Classic Rogue game. Optional colors support for B-series with the new Color RAM option enabled.
+**[Classic Rogue](https://github.com/0x444454/cbm2/tree/main/rogue)**: The Classic Rogue game. Optional colors support for B-series with the new Color RAM option enabled.
 
 ![screenshot](../media/rogue-cbm2.png)

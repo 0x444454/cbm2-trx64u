@@ -27,9 +27,25 @@ To run the source checks and simulations, also install:
 
 # Build
 
+Run these commands from the repository root.
+
+### Full build
+
+Build the FPGA bitstream, application and core package:  
+
 ```sh
-./cores/cbm2/build.sh --pack
-./cores/cbm2/pack.sh /absolute/path/to/cbm2.bit
+./sources/cores/cbm2/build.sh --pack
 ```
+
+### Reuse an existing bitstream
+
+This does not require Vivado.  
+Rebuild the application and package it with an existing bitstream:  
+
+```sh
+./sources/cores/cbm2/pack.sh /absolute/path/to/cbm2.bit
+```
+
+
 
 This should produce the `cbm2.cor` file.  

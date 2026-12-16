@@ -41,7 +41,6 @@ counts remain unchanged. Graphics RAM is separate from B main RAM.
 
 Address of pixel (x,y): $0600 + y*360 + x.  
 Each pixel covers 2x2 CRTC text dots, filling the 720x350 text area.  
-This means 8x14 GFXE pixels exactly cover one text-mode character. 
 
 ## Registers
 
@@ -74,13 +73,13 @@ See [Color RAM](ColorRAM.md) for more info on B-series Color RAM feature.
 
 ## Palette
 
-Each RGB component uses a different Bank-0 page: R:[$300-$3FF], R:[$400-$4FF], R:[$500-$5FF].  
+Each RGB component uses a different Bank-0 page: R:[$300-$3FF], G:[$400-$4FF], B:[$500-$5FF].  
 
 On reset:
 - All 256 entries are set to emulate a RGB332 framebuffer (so most software won't need to customize the palette).  
 
 ## Demo program
 
-Use mandelbr8ge [TBD].
+Check these [demos](../demos).
 
 

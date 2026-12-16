@@ -17,7 +17,7 @@ and adapted to [TRX64U-MultiCore](https://github.com/Jondalar/TRX64U-MultiCore).
 Note: "B-High" stands for B7xx High-Profile series. "B-Low" stands for B6xx High-Profile series. 
 
 - Machines: B-High; B-Low; P500.
-- 128, 256, 512 or 896 KiB RAM configurations for all machines.
+- RAM: 128, 256, 512 or 896 KB for all machines.
 - New B-High and B-Low **[Color RAM](docs/ColorRAM.md)** for text (256 colors).
 - New **[GFX Engine](docs/GFXEngine.md)** (GFXE) with 360x175 chunky-pixel with 256 color palette out of 16M (B-High only). Check demo.
 - 2 joystick ports (P500 and B-High with GFXE enabled).
@@ -36,6 +36,11 @@ Note: "B-High" stands for B7xx High-Profile series. "B-Low" stands for B6xx High
 - Add the core through the TRX64 core menu.  
 
 **Note:** No Commodore ROM, BIOS, proprietary firmware, disk image or game image is included with this core. Supply your own [ROMs](docs/ROMs.md).
+
+## Keyboard mapping
+
+CBM-II have many more keys than the C64.  
+So make sure you check the [keyboard translation map](../docs/keymap.md).  
 
 ## Build from sources
 

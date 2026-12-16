@@ -130,16 +130,8 @@ The C64 has no numeric keypad, and this mapping does not assign a separate set o
 Use the main number row and operator keys for ordinary text entry.
 
 The dedicated CBM-II keypad keys, including **CE**, **00** and keypad **ENTER**, have no direct C64 bindings.  
-Programs that specifically scan keypad keys may therefore need their own keyboard alternatives.  
-Main RETURN and the main number keys remain separate CBM-II keys.  
+Programs that specifically use keypad keys may need to be modified to use their own keyboard alternatives.  
 
 ## TRX64 menu
 
 Press the power-switch up to enter the TRX64 menu.  
-
-## Using several keys together
-
-Normal combinations such as SHIFT plus letters are supported. Some C64
-combinations require the core to generate different CBM-II modifiers. If
-several held combinations require conflicting modifiers, some keys may
-be suppressed until the conflicting keys are released.

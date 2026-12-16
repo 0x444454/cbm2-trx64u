@@ -76,8 +76,8 @@ RESTORE + a number key makes all F-keys accessible (note that RESTORE+0 is F10).
 | F6 | SHIFT + F5 | RESTORE + 6 |
 | F7 | F7 | RESTORE + 7 |
 | F8 | SHIFT + F7 | RESTORE + 8 |
-| F9 | RESTORE + 9 | |
-| F10 | RESTORE + 0 | |
+| F9 | | RESTORE + 9 |
+| F10 | | RESTORE + 0 |
 
 ## Punctuation and symbols
 

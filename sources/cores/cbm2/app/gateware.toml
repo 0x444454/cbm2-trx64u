@@ -208,30 +208,3 @@ size = 0x40
   offset = 0x25
   width = 8
   dir = "rw"
-
-# Host v0.3.1 register access exposed to the core library.
-# owner=core is required for SvcIo.window; base-owned blocks are never granted.
-# Preserve LED2 and enable the shared keyboard lighting chain.
-[[block]]
-name = "host_case_led"
-module = "ultimate_sys"
-owner = "core"
-address = 0x1010040E
-size = 1
-  [[block.property]]
-  name = "select"
-  offset = 0
-  width = 8
-  dir = "rw"
-
-[[block]]
-name = "host_bling_enable"
-module = "ultimate_sys"
-owner = "core"
-address = 0x101009FF
-size = 1
-  [[block.property]]
-  name = "enable"
-  offset = 0
-  width = 8
-  dir = "w"

@@ -34,6 +34,9 @@ char report_status_text[160]="Not saved",vector_text[100]="Not loaded";
 char hw_text[100],cpu_text[120],led_text[100];
 unsigned active_profile=0xFF;
 bool drive_led_enabled=true;
+// Last selector requested through SvcBoard; FF means unavailable/unset.
+// This is not hardware readback: the board service has no selector getter.
+uint8_t led_selector_request=0xFF;
 
 void wr(unsigned r,uint8_t v){api->io->wr(r,v);}
 uint8_t rd(unsigned r){return api->io->rd(r);}
@@ -84,26 +87,21 @@ const char *joysticks_lock(CoreCtx *){
 }
 const char *system_rom(){return family()?"boot0.rom":(rd(CFG)&1)?"boot2.rom":"boot1.rom";}
 const char *basename_of(const char *p){const char *slash=strrchr(p,'/');return slash?slash+1:p;}
-// Direct host windows are available in the 0.3.1 SDK. Preserve the other LED.
-volatile uint8_t *host_window(const char *name){
-    if(api->io->size < offsetof(SvcIo,window)+sizeof(api->io->window) || !api->io->window)return nullptr;
-    uint32_t n=0;volatile uint8_t *p=api->io->window(name,&n);return n>=1?p:nullptr;
-}
 bool drive_led_on(){
     return api->settings && api->settings->cfg_value?
         api->settings->cfg_value("Drive power LED",drive_led_enabled?1:0)!=0:drive_led_enabled;
 }
 bool apply_led(bool on){
-    volatile uint8_t *sel=host_window("host_case_led"),*bling=host_window("host_bling_enable");
-    if(!sel || !bling || !api->board ||
+    if(!api->board ||
        api->board->size<offsetof(SvcBoard,case_led_select)+sizeof(api->board->case_led_select) ||
-       !api->board->case_led_select)return false;
-    const unsigned source=on?4:1; // 4 = drive activity; 1 = off (0 means always on).
-    // Use the SDK selector service, the same CoreIo path as C264's led.load.
-    // The explicit read window lets us retain the other case LED's selection.
-    api->board->case_led_select((*sel&0xF0)|source);
-    if(on)*bling=0xB1; // Never disable the shared keyboard-lighting chain.
-    return (*sel&15)==source;
+       !api->board->case_led_select){led_selector_request=0xFF;return false;}
+    // case_leds.v: 4 = drive A activity, 1 = off, 0 = always on.
+    // Like the SDK's ledload.cc, keep LED 2 steadily on (high nibble 0).
+    // The base owns the selector and shared keyboard lighting registers.
+    const uint8_t selector=on?0x04:0x01;
+    api->board->case_led_select(selector);
+    led_selector_request=selector;
+    return true;
 }
 bool enable_led(){return apply_led(drive_led_on());}
 int led_set(CoreCtx *,const OpArgs &a,OpOut &o){
@@ -136,7 +134,9 @@ void blank_frames(){
 int set_video_geometry(char *msg,int n){
     unsigned cfg=rd(CFG),w,h;
     if(cfg&16){w=(cfg&4)?408:384;h=(cfg&4)?250:270;}
-    else {w=(cfg&1)?720:640;h=400;}
+    // Both B profiles emit 80 nine-dot character cells. B-Low's source
+    // lines are doubled by the frame writer, giving a 720x400 buffer.
+    else {w=720;h=400;}
     if(!api->ops || !api->ops->call)return reason(msg,n,"Video geometry service unavailable; rebuild generic application");
     OpIn in[]={in_int("width",w),in_int("height",h)};OpResult r={};
     int rc=api->ops->call("video.geometry",in,2,&r);
@@ -570,9 +570,8 @@ int save_report(const OpArgs &a,OpOut &o,const char *kind,const char *result,boo
     local.msg=rom;local.msglen=sizeof rom;
     if((rd(FLAGS)&1) && rd(READY) && bus_ok())diagnostics_rom(nullptr,a,local);
     else snprintf(rom,sizeof rom,"ROM vectors not read (guest not halted/ready or loader fault)");
-    volatile uint8_t *sel=host_window("host_case_led");
     unsigned chr=charrom_slot();
-    int n=snprintf(saved,sizeof saved,"CBM-II v0.1.9 %s\n%s\n%s\n%s\nLast boot: %s\n%s\nDrive LED register: %02X, host selector: %02X\nChar ROM: %s\n",kind,result?result:"",hw,cpu,boot_status,rom,rd(0x124),sel?*sel:255,charrom_name[chr][0]?charrom_name[chr]:"Default");
+    int n=snprintf(saved,sizeof saved,"CBM-II v0.2.0 %s\n%s\n%s\n%s\nLast boot: %s\n%s\nDrive LED register: %02X, selector request: %02X (FF=unavailable/unset; not readback)\nChar ROM: %s\n",kind,result?result:"",hw,cpu,boot_status,rom,rd(0x124),led_selector_request,charrom_name[chr][0]?charrom_name[chr]:"Default");
     if(n<0 || n>=int(sizeof saved))return fail(o,"Diagnostic report formatting failed");
     const char *input=menu?nullptr:a.s(0);
     int pn;
@@ -586,10 +585,10 @@ int save_report(const OpArgs &a,OpOut &o,const char *kind,const char *result,boo
     }
     if(pn>=0 && pn<int(sizeof path) && api->fs->save && api->fs->save(path,saved,(uint32_t)n)){
         snprintf(report_status_text,sizeof report_status_text,"Saved: %s",basename_of(path));
-        snprintf(o.msg,o.msglen,"v0.1.9 report saved. %s",hw);return OPE_OK;
+        snprintf(o.msg,o.msglen,"v0.2.0 report saved. %s",hw);return OPE_OK;
     }
     snprintf(report_status_text,sizeof report_status_text,"Save failed");
-    snprintf(o.msg,o.msglen,"v0.1.9 report save failed. %s",hw);return OPE_FAILED;
+    snprintf(o.msg,o.msglen,"v0.2.0 report save failed. %s",hw);return OPE_FAILED;
 }
 int save_diagnostics(CoreCtx *,const OpArgs &a,OpOut &o){return save_report(a,o,"diagnostics",nullptr,true);}
 int diagnostics_file(CoreCtx *,const OpArgs &a,OpOut &o){return save_report(a,o,"diagnostics",nullptr);}
@@ -762,8 +761,8 @@ const char *cpu_state(CoreCtx *){
     snprintf(cpu_text,sizeof cpu_text,"PC=%05lX OP=%02X Frames=%lu",pc,rd(0x113),(unsigned long)rd32(0xA8));return cpu_text;
 }
 const char *led_state(CoreCtx *){
-    unsigned v=rd(0x124);volatile uint8_t *sel=host_window("host_case_led");
-    snprintf(led_text,sizeof led_text,"Live=%u Seen=%u Test=%u Host=%02X",v&3,(v>>2)&3,(v>>4)&1,sel?*sel:255);return led_text;
+    unsigned v=rd(0x124);
+    snprintf(led_text,sizeof led_text,"Live=%u Seen=%u Test=%u Selector request=%02X (FF=unavailable/unset)",v&3,(v>>2)&3,(v>>4)&1,led_selector_request);return led_text;
 }
 int diagnostics_led(CoreCtx *ctx,const OpArgs &,OpOut &o){snprintf(o.msg,o.msglen,"%s",led_state(ctx));return OPE_OK;}
 // The host uses nonempty media state as the mounted flag for drive actions.

@@ -1079,16 +1079,10 @@ module top #(
     reg         dbg_is_reg, dbg_is_ddr, dbg_is_con, dbg_is_trx, dbg_is_ram, dbg_rvalid_fast;
     wire        dbg_trx_sel = dbg_addr[23:12] == 12'h101;
 
-    wire        bl_led_frame;                // bling_io's WS2812 output, gated onto BLING_LED below
-    // T290 D4: the host's keyboard LED chain stays dark from its configuration until its application enables it (a write of 0xB1 to the last byte of the bling
-    // board's window, IO 0x1010 09FF; any other value takes it away). The keyboard board announces itself once per power-on to the first light it sees; a host that
-    // sent frames from the start took that announce from the stock firmware started after it (#285). cpu_clk, like bling_io.
-    reg         bl_app_en = 1'b0;
-    reg         bl_led_gated = 1'b0;
-    always @(posedge cpu_clk) begin
-        if (bl_we && bl_addr == 12'h9FF) bl_app_en <= (bl_wdata == 8'hB1);
-        bl_led_gated <= bl_app_en & bl_led_frame;
-    end
+    // Large cores start after the host has handed over the keyboard board.
+    // Like VIC-20's mono top, drive its power-lamp frame directly. A full
+    // configuration clears the host's bl_app_en latch, so an app-only LED
+    // selector write must not depend on a pre-configuration lighting enable.
     // BLING_KEYB into sys_clk for bling_keyboard
     (* ASYNC_REG = "TRUE" *) reg [1:0] bk_s = 2'b11;
     always @(posedge sys_clk) bk_s <= {bk_s[0], BLING_KEYB};
@@ -1103,8 +1097,7 @@ module top #(
                   .rdata(bl_rdata), .irq(bl_irq),
                   .rx_tgl(bl_rx_tgl), .rx_byte(bl_last), .locked(bl_locked), .lock_off(bl_lock_off),
                   .drive_act(cled_s2[2]), .hd_act(!drive_leds_n[1]), .lamp_en(caseled_set && caseled_sel[3:0] == 4'd4),
-                  .bling_led(bl_led_frame));
-    assign BLING_LED = bl_led_gated;
+                  .bling_led(BLING_LED));
     // T152 S8: the ESP32's GPIO0 (BOOT) and EN (DIS); z until the app arms esp_ctl at 0x10060910
     esp_ctl esp (.clk(cpu_clk), .rst(cpu_rst), .we(esp_we), .re(esp_re), .addr(esp_addr), .wdata(esp_wdata), .rdata(esp_rdata),
                  .boot_i(wifi_boot_u), .enable_i(wifi_enable_u), .boot_o(esp_boot_o), .dis_o(esp_dis_o), .oe(esp_oe));

@@ -7,7 +7,7 @@
 //
 // What this file fixes (your core changes them or keeps them knowingly):
 //   - XRGB8888, 4 bytes a pixel. COLS/LINES describe the maximum allocation.
-//     Runtime row pitch matches video.geometry: B-High COLS, B-Low 640,
+//     Runtime row pitch matches video.geometry: both B profiles use COLS,
 //     P500 PAL 384, P500 NTSC 408. Source lines are doubled only for B-Low.
 //   - COLS is a multiple of 8 (a row is whole 16-byte words, so every row starts 16-byte aligned, as the host's layer wants) and at most 1016
 //     (the word counter has 8 bits). Any other COLS stops the elaboration: the module `cbm2_pixw_COLS_is_not_supported` does not exist.
@@ -59,7 +59,9 @@ module cbm2_pixw #(
     localparam integer WORDS = COLS / 4;
     // Compact buffers match the geometry supplied to the application scaler.
     // The VIC sync window is 382x270 PAL or 404x250 NTSC, padded to words.
-    wire [9:0] picture_cols = vic_mode ? (ntsc ? 10'd408 : 10'd384) : low_profile ? 10'd640 : COLS;
+    // The inherited CRTC pipeline emits nine dots per character for both
+    // profiles: 80 columns need all 720 samples, including the spacing dots.
+    wire [9:0] picture_cols = vic_mode ? (ntsc ? 10'd408 : 10'd384) : COLS;
     wire [9:0] source_lines = vic_mode ? (ntsc ? 10'd250 : 10'd270) : low_profile ? 10'd200 : LINES;
     wire [7:0] picture_words = picture_cols[9:2];
     // the parameter cannot lie: a COLS this writer does not lay out is an elaboration error, not a picture with the wrong stride

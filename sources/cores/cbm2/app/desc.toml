@@ -34,18 +34,6 @@ reg_seq = "video.frame_seq"
 reg_fb_base = "video.fb_base"
 reg_fb_stride = "video.fb_stride"
 
-# Explicit grants carried by this version-6 menu record. TOML A block names
-# alone are not available to SvcIo.window when this is the packaged record.
-[[window]]
-name = "host_case_led"
-address = 0x1010040E
-size = 1
-
-[[window]]
-name = "host_bling_enable"
-address = 0x101009FF
-size = 1
-
 [freeze]
 reg_status = "machine.status"
 mask = 0x02
@@ -168,7 +156,7 @@ ext = ".cbm2"
   bind = [{arg = "path", file = true}]
 
   [[filetype.action]]
-  label = "Save diagnostics v0.1.9"
+  label = "Save diagnostics v0.2.0"
   op = "cbm2.diagnostics_file"
   bind = [{arg = "path", file = true}]
 
